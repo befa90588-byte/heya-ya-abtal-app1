@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>هيا يا بطل! 👑 - تطبيق التعليم التفاعلي</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /* أنماط مدمجة بدلاً من الاستيراد الخارجي */
+        /* أنماط Tailwind مدمجة */
+        /* ... (سيتم تضمين أنماط مخصصة بدلاً من tailwind) ... */
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            direction: rtl;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #e0f2fe, #dbeafe);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 95%;
+            max-width: 500px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #4f46e5, #7c3aed);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .card:active {
+            transform: scale(0.95);
+        }
+        
+        .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            margin: 10px 5px;
+            border: none;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            opacity: 0.8;
+        }
+        
+        .content-screen {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .large-text {
+            font-size: 80px;
+            color: #4f46e5;
+            margin: 20px 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e5e7eb;
+            color: #374151;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .math-option {
+            background: #fbbf24;
+            color: #374151;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الشاشة الرئيسية -->
+        <div id="main-screen">
+            <div class="header">
+                <h1>هيا يا بطل! 👑</h1>
+                <p>ابدأ مغامرتك التعليمية</p>
+            </div>
+            
+            <div id="grid-container" class="grid">
+                <!-- البطاقات سيتم إضافتها بواسطة JavaScript -->
+            </div>
+        </div>
+
+        <!-- شاشة المحتوى -->
+        <div id="section-content-screen" class="hidden">
+            <button class="back-btn" id="back-button">‹ العودة</button>
+            
+            <div class="header">
+                <h2 id="section-title"></h2>
+            </div>
+            
+            <div class="content-screen">
+                <div id="content-display">
+                    <p id="large-text" class="large-text"></p>
+                    <p id="section-icon" class="icon"></p>
+                    <p id="sub-text-en"></p>
+                    <p id="sub-text-fr"></p>
+                    <p id="story-text"></p>
+                </div>
+
+                <div id="math-game-container" class="hidden">
+                    <p id="math-problem" class="large-text"></p>
+                    <div id="options-container">
+                        <!-- خيارات الرياضيات -->
+                    </div>
+                    <p id="math-result"></p>
+                    <p id="math-story"></p>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn" id="prev-button">السابق</button>
+                    <button class="btn" id="next-button">التالي</button>
+                    <button class="btn" id="listen-button">استمع 🔊</button>
+                </div>
+                
+                <p id="progress-text" style="color: #6b7280; margin-top: 15px;">1/10</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        const sections = [
+            { id: 'arabic', title: 'تعلم الحروف العربية', icon: '📚' },
+            { id: 'englishLetters', title: 'الحروف الإنجليزية', icon: '🇬🇧' },
+            { id: 'englishNumbers', title: 'الأرقام الإنجليزية', icon: '🔢' },
+            { id: 'math', title: 'الرياضيات', icon: '➕' },
+        ];
+
+        const data = {
+            arabic: {
+                list: ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'],
+                stories: {
+                    'أ': 'أحمد يلعب بالكرة.',
+                    'ب': 'بطة تسبح في البحيرة.',
+                    'ت': 'تمر لذيذ على الشجرة.',
+                    'ث': 'ثعلب ذكي في الغابة.',
+                    'ج': 'جمل يمشي في الصحراء.',
+                    'ح': 'حصان جميل يركض.',
+                    'خ': 'خبز ساخن على الطاولة.',
+                }
+            },
+            englishLetters: { list: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') },
+            englishNumbers: { list: Array.from({ length: 20 }, (_, i) => String(i + 1)) },
+            math: { list: [] }
+        };
+        
+        // عناصر DOM
+        const mainScreen = document.getElementById('main-screen');
+        const sectionScreen = document.getElementById('section-content-screen');
+        const gridContainer = document.getElementById('grid-container');
+        const backButton = document.getElementById('back-button');
+        const nextButton = document.getElementById('next-button');
+        const prevButton = document.getElementById('prev-button');
+        const listenButton = document.getElementById('listen-button');
+        const sectionTitle = document.getElementById('section-title');
+        const largeText = document.getElementById('large-text');
+        const subTextEn = document.getElementById('sub-text-en');
+        const subTextFr = document.getElementById('sub-text-fr');
+        const sectionIcon = document.getElementById('section-icon');
+        const storyText = document.getElementById('story-text');
+        const mathGameContainer = document.getElementById('math-game-container');
+        const mathProblem = document.getElementById('math-problem');
+        const optionsContainer = document.getElementById('options-container');
+        const mathResult = document.getElementById('math-result');
+        const mathStory = document.getElementById('math-story');
+        const contentDisplay = document.getElementById('content-display');
+        const progressText = document.getElementById('progress-text');
+
+        let currentSectionId = null;
+        let currentIndex = 0;
+        let currentMathQuestion = {};
+
+        // وظيفة التحدث
+        const speakText = (text, lang = 'ar-SA') => {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = lang;
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        // عرض الشاشة الرئيسية
+        const showMainScreen = () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            mainScreen.classList.remove('hidden');
+            sectionScreen.classList.add('hidden');
+            currentSectionId = null;
+            currentIndex = 0;
+        };
+
+        // إنشاء سؤال رياضي
+        const generateMathQuestion = () => {
+            const num1 = Math.floor(Math.random() * 5) + 1;
+            const num2 = Math.floor(Math.random() * 5) + 1;
+            const correct = num1 + num2;
+            const options = [correct];
+            
+            while (options.length < 4) {
+                const random = Math.floor(Math.random() * 10) + 1;
+                if (!options.includes(random)) {
+                    options.push(random);
+                }
+            }
+            
+            options.sort(() => Math.random() - 0.5);
+            currentMathQuestion = { num1, num2, correct, options };
+            renderMathGame();
+        };
+
+        // عرض لعبة الرياضيات
+        const renderMathGame = () => {
+            mathProblem.textContent = `${currentMathQuestion.num1} + ${currentMathQuestion.num2} = ?`;
+            optionsContainer.innerHTML = '';
+            
+            currentMathQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'math-option';
+                button.onclick = () => checkMathAnswer(option);
+                optionsContainer.appendChild(button);
+            });
+            
+            mathResult.textContent = '';
+            mathStory.textContent = `يوجد ${currentMathQuestion.num1} تفاحات و ${currentMathQuestion.num2} موزات. كم عدد الفاكهة الإجمالي؟`;
+        };
+
+        // التحقق من الإجابة الرياضية
+        const checkMathAnswer = (answer) => {
+            if (answer === currentMathQuestion.correct) {
+                mathResult.textContent = 'إجابة صحيحة! 🎉';
+                mathResult.style.color = '#10b981';
+                speakText('إجابة صحيحة!');
+                setTimeout(() => generateMathQuestion(), 1500);
+            } else {
+                mathResult.textContent = 'إجابة خاطئة، حاول مرة أخرى. 😔';
+                mathResult.style.color = '#ef4444';
+                speakText('إجابة خاطئة، حاول مرة أخرى.');
+            }
+        };
+        
+        // عرض محتوى القسم
+        const renderSectionContent = (sectionId) => {
+            currentSectionId = sectionId;
+            currentIndex = 0;
+            
+            mainScreen.classList.add('hidden');
+            sectionScreen.classList.remove('hidden');
+            sectionTitle.textContent = sections.find(s => s.id === sectionId).title;
+
+            if (sectionId === 'math') {
+                mathGameContainer.classList.remove('hidden');
+                contentDisplay.classList.add('hidden');
+                nextButton.classList.add('hidden');
+                prevButton.classList.add('hidden');
+                listenButton.classList.remove('hidden');
+                generateMathQuestion();
+            } else {
+                mathGameContainer.classList.add('hidden');
+                contentDisplay.classList.remove('hidden');
+                nextButton.classList.remove('hidden');
+                prevButton.classList.remove('hidden');
+                listenButton.classList.remove('hidden');
+                updateContent();
+            }
+        };
+
+        // تحديث المحتوى
+        const updateContent = () => {
+            if (!currentSectionId) return;
+            const content = data[currentSectionId].list;
+            const item = content[currentIndex];
+
+            largeText.textContent = item;
+            sectionIcon.textContent = '';
+            
+            if (currentSectionId === 'arabic') {
+                storyText.textContent = data.arabic.stories[item] || 'لا توجد قصة لهذا الحرف.';
+            } else {
+                storyText.textContent = '';
+            }
+            
+            progressText.textContent = `${currentIndex + 1}/${content.length}`;
+        };
+
+        // التالي
+        const handleNext = () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const content = data[currentSectionId].list;
+            currentIndex = (currentIndex + 1) % content.length;
+            updateContent();
+        };
+
+        // السابق
+        const handlePrev = () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const content = data[currentSectionId].list;
+            currentIndex = (currentIndex - 1 + content.length) % content.length;
+            updateContent();
+        };
+
+        // عرض البطاقات
+        const renderCards = () => {
+            gridContainer.innerHTML = '';
+            sections.forEach(section => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => renderSectionContent(section.id);
+                
+                card.innerHTML = `
+                    <p class="icon">${section.icon}</p>
+                    <p>${section.title}</p>
+                `;
+                gridContainer.appendChild(card);
+            });
+        };
+
+        // الاستماع
+        const handleListen = () => {
+            let textToSpeak = '';
+            if (currentSectionId === 'math') {
+                textToSpeak = mathProblem.textContent;
+            } else {
+                textToSpeak = data[currentSectionId].list[currentIndex];
+                
+                if (currentSectionId === 'arabic' && data.arabic.stories[textToSpeak]) {
+                    textToSpeak += `. ${data.arabic.stories[textToSpeak]}`;
+                }
+            }
+            speakText(textToSpeak);
+        };
+
+        // إضافة event listeners
+        backButton.addEventListener('click', showMainScreen);
+        nextButton.addEventListener('click', handleNext);
+        prevButton.addEventListener('click', handlePrev);
+        listenButton.addEventListener('click', handleListen);
+
+        // تهيئة التطبيق
+        renderCards();
+        
+        // تسجيل Service Worker إذا كان متاحًا
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(() => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed: ', err));
+        }
+    </script>
+</body>
+</html>
